@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
+import Logo from '@/components/Logo';
+import ThemeToggle from '@/components/ThemeToggle';
 
 function ratingClass(rating: number): string {
   if (rating >= 2400) return 'rating-legendary';
@@ -25,36 +27,37 @@ export default function AppNav() {
   };
 
   return (
-    <nav className="cf-nav px-4 py-2 flex items-center justify-between text-sm">
-      <div className="flex items-center gap-4">
-        <Link href={user ? '/dashboard' : '/'} className="font-bold text-base no-underline hover:no-underline">
-          DuecIt
-        </Link>
-        
-      </div>
-      <div className="flex items-center gap-4">
-        {user ? (
-          <>
-            <span className="text-black/90 hover:no-underline px-2 py-1">
-              <Link href={`/profile/${user.username}`} className="font-bold">
-                {user.username}
+    <nav className="cf-nav sticky top-0 z-50">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+        <Logo href={user ? '/dashboard' : '/'} />
+
+        <div className="flex items-center gap-2">
+          {user ? (
+            <>
+              <Link
+                href={`/profile/${user.username}`}
+                className="badge gap-2 !text-[var(--text)] transition-colors hover:!border-[var(--border-strong)]"
+              >
+                <span className="font-semibold">{user.username}</span>
+                <span className={`mono ${ratingClass(user.ratingDSA)}`}>{user.ratingDSA}</span>
               </Link>
-              {' '}
-              <> <span className="border-rounded-xl bg-white/90 text-black/90 text-bold hover:no-underline px-2 py-1">
-              <span className={ratingClass(user.ratingDSA) } >{user.ratingDSA} </span>
-              </span>
-              </>
-            </span>
-            <button onClick={handleLogout} className="cf-btn-danger">
-              Logout
-            </button>
-          </>
-        ) : (
-          <>
-            <Link href="/login" className="cf-btn">Login </Link>
-            <Link href="/register" className="cf-btn">Register</Link>
-          </>
-        )}
+              <ThemeToggle />
+              <button onClick={handleLogout} className="cf-btn-ghost">
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <ThemeToggle />
+              <Link href="/login" className="cf-btn-ghost no-underline">
+                Log in
+              </Link>
+              <Link href="/register" className="cf-btn no-underline">
+                Sign up
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </nav>
   );

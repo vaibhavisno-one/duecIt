@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { api, oauthLoginUrl } from '@/lib/api';
-import AppNav from '@/components/AppNav';
+import AuthShell from '@/components/AuthShell';
+import { PasswordField, TextField, FormError, OAuthButtons } from '@/components/form';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -40,63 +41,55 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen">
-      <AppNav />
-      <main className="flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md cf-panel p-6">
-          <h1 className="text-xl font-bold mb-4 text-[var(--cf-blue)]">Login</h1>
-          {error && <p className="text-red-600 text-sm mb-4 border border-red-300 bg-red-50 p-2">{error}</p>}
+    <AuthShell
+      title="Welcome back"
+      subtitle="Sign in to continue your duels"
+      showcase="editor"
+      quote="Built for engineers. Not spectators."
+    >
+      <FormError message={error} />
 
-          <div className="flex flex-col gap-2 mb-4">
-            {providers.google && (
-              <a href={oauthLoginUrl('google')} className="cf-btn text-center no-underline py-2">
-                Continue with Google
-              </a>
-            )}
-            {providers.github && (
-              <a href={oauthLoginUrl('github')} className="cf-btn-secondary text-center no-underline py-2 block">
-                Continue with GitHub
-              </a>
-            )}
-            {(providers.google || providers.github) && (
-              <div className="text-center text-[var(--cf-muted)] text-xs my-1">— or —</div>
-            )}
-          </div>
+      <OAuthButtons
+        providers={providers}
+        googleLabel="Continue with Google"
+        githubLabel="Continue with GitHub"
+        href={oauthLoginUrl}
+      />
 
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <label className="block">
-              <span className="text-xs font-bold">Username or Email</span>
-              <input
-                className="cf-input w-full mt-1"
-                value={loginStr}
-                onChange={(e) => setLoginStr(e.target.value)}
-                required
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-bold">Password</span>
-              <input
-                type="password"
-                className="cf-input w-full mt-1"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </label>
-            <div className="text-right">
-              <Link href="/forgot-password" className="text-xs text-[var(--cf-blue)] underline">
-                Forgot password?
-              </Link>
-            </div>
-            <button type="submit" disabled={loading} className="cf-btn w-full py-2 disabled:opacity-50">
-              {loading ? 'Logging in...' : 'Login'}
-            </button>
-          </form>
-          <p className="text-center text-xs text-[var(--cf-muted)] mt-4">
-            No account? <Link href="/register" className="text-[var(--cf-blue)] underline">Register</Link>
-          </p>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <TextField
+          label="Username or email"
+          value={loginStr}
+          onChange={setLoginStr}
+          placeholder="you@example.com"
+          icon="mail"
+          autoComplete="username"
+          required
+        />
+        <PasswordField
+          label="Password"
+          value={password}
+          onChange={setPassword}
+          placeholder="••••••••"
+          autoComplete="current-password"
+          required
+        />
+        <div className="text-right">
+          <Link href="/forgot-password" className="text-[12.5px] text-[var(--text-muted)] no-underline hover:text-[var(--accent)]">
+            Forgot password?
+          </Link>
         </div>
-      </main>
-    </div>
+        <button type="submit" disabled={loading} className="cf-btn w-full py-2.5">
+          {loading ? 'Signing in…' : '›_ Continue'}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-[13px] text-[var(--text-muted)]">
+        No account?{' '}
+        <Link href="/register" className="font-semibold text-[var(--accent)] no-underline">
+          Sign up free
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

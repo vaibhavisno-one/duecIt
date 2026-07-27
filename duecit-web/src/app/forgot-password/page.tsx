@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
-import AppNav from '@/components/AppNav';
+import AuthShell from '@/components/AuthShell';
+import { TextField, FormError, FormSuccess } from '@/components/form';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -28,34 +29,32 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen">
-      <AppNav />
-      <main className="flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md cf-panel p-6">
-          <h1 className="text-xl font-bold mb-4 text-[var(--cf-blue)]">Reset Password</h1>
-          {error && <p className="text-red-600 text-sm mb-4 border border-red-300 bg-red-50 p-2">{error}</p>}
-          {message && <p className="text-green-700 text-sm mb-4 border border-green-300 bg-green-50 p-2">{message}</p>}
+    <AuthShell title="Reset your password" subtitle="We'll email you a link to set a new one">
+      <FormError message={error} />
+      <FormSuccess message={message} />
 
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <label className="block">
-              <span className="text-xs font-bold">Email</span>
-              <input
-                type="email"
-                className="cf-input w-full mt-1"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </label>
-            <button type="submit" disabled={loading} className="cf-btn w-full py-2 disabled:opacity-50">
-              {loading ? 'Sending...' : 'Send reset link'}
-            </button>
-          </form>
-          <p className="text-center text-xs text-[var(--cf-muted)] mt-4">
-            Remembered it? <Link href="/login" className="text-[var(--cf-blue)] underline">Login</Link>
-          </p>
-        </div>
-      </main>
-    </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <TextField
+          label="Email"
+          type="email"
+          icon="mail"
+          value={email}
+          onChange={setEmail}
+          placeholder="you@example.com"
+          autoComplete="email"
+          required
+        />
+        <button type="submit" disabled={loading} className="cf-btn w-full py-2.5">
+          {loading ? 'Sending…' : 'Send reset link'}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-[13px] text-[var(--text-muted)]">
+        Remembered it?{' '}
+        <Link href="/login" className="font-semibold text-[var(--accent)] no-underline">
+          Log in
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

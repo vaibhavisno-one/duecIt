@@ -4,11 +4,12 @@ import dynamic from 'next/dynamic';
 import { useRef, useCallback, useEffect } from 'react';
 import type { OnMount } from '@monaco-editor/react';
 import type { editor } from 'monaco-editor';
+import { useTheme } from '@/lib/theme';
 
 const Editor = dynamic(() => import('@monaco-editor/react'), {
   ssr: false,
   loading: () => (
-    <div className="h-full bg-[#1e1e1e] text-zinc-400 text-sm flex items-center justify-center">
+    <div className="flex h-full items-center justify-center bg-[var(--code-bg)] text-sm text-[var(--text-muted)]">
       Loading editor...
     </div>
   ),
@@ -67,6 +68,7 @@ export default function DuelEditor({
   signature,
   solutionSignature,
 }: DuelEditorProps) {
+  const { theme } = useTheme();
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
   const prevLenRef = useRef(0);
   // Keep a ref to the latest value to avoid stale closures in onDidChangeModelContent
@@ -170,7 +172,7 @@ export default function DuelEditor({
           value={value}
           onChange={(v) => onChange(v || '')}
           onMount={handleMount}
-          theme="vs-dark"
+          theme={theme === 'dark' ? 'vs-dark' : 'light'}
           options={{
             readOnly,
             minimap: { enabled: false },

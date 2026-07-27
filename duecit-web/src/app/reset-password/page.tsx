@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
-import AppNav from '@/components/AppNav';
+import AuthShell from '@/components/AuthShell';
+import { PasswordField, FormError, FormSuccess } from '@/components/form';
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -50,46 +51,40 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen">
-      <AppNav />
-      <main className="flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md cf-panel p-6">
-          <h1 className="text-xl font-bold mb-4 text-[var(--cf-blue)]">Choose New Password</h1>
-          {error && <p className="text-red-600 text-sm mb-4 border border-red-300 bg-red-50 p-2">{error}</p>}
-          {message && <p className="text-green-700 text-sm mb-4 border border-green-300 bg-green-50 p-2">{message}</p>}
+    <AuthShell title="Choose a new password" subtitle="Pick something you haven't used before" showcase="editor">
+      <FormError message={error} />
+      <FormSuccess message={message} />
 
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <label className="block">
-              <span className="text-xs font-bold">New password (min 8 chars)</span>
-              <input
-                type="password"
-                minLength={8}
-                className="cf-input w-full mt-1"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-bold">Confirm new password</span>
-              <input
-                type="password"
-                minLength={8}
-                className="cf-input w-full mt-1"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
-            </label>
-            <button type="submit" disabled={loading || !token} className="cf-btn w-full py-2 disabled:opacity-50">
-              {loading ? 'Resetting...' : 'Reset password'}
-            </button>
-          </form>
-          <p className="text-center text-xs text-[var(--cf-muted)] mt-4">
-            Need a new link? <Link href="/forgot-password" className="text-[var(--cf-blue)] underline">Request one</Link>
-          </p>
-        </div>
-      </main>
-    </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <PasswordField
+          label="New password"
+          value={password}
+          onChange={setPassword}
+          placeholder="Min 8 characters"
+          autoComplete="new-password"
+          minLength={8}
+          required
+        />
+        <PasswordField
+          label="Confirm new password"
+          value={confirmPassword}
+          onChange={setConfirmPassword}
+          placeholder="Repeat password"
+          autoComplete="new-password"
+          minLength={8}
+          required
+        />
+        <button type="submit" disabled={loading || !token} className="cf-btn w-full py-2.5">
+          {loading ? 'Resetting…' : 'Reset password'}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-[13px] text-[var(--text-muted)]">
+        Need a new link?{' '}
+        <Link href="/forgot-password" className="font-semibold text-[var(--accent)] no-underline">
+          Request one
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

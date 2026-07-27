@@ -110,7 +110,12 @@ export default function DashboardPage() {
   };
 
   if (loading || !user) {
-    return <div className="p-8 text-center">Loading...</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center gap-3 text-[var(--text-muted)]">
+        <span className="run-spinner" />
+        Loading…
+      </div>
+    );
   }
 
   const rating = category === 'db' ? user.ratingDB : user.ratingDSA;
@@ -118,48 +123,53 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen">
       <AppNav />
-      <main className="max-w-4xl mx-auto p-4">
-        <h1 className="text-xl font-bold mb-4">Dashboard</h1>
-
-        <div className="cf-panel p-4 mb-4">
-          <h2 className="font-bold mb-3">Ratings</h2>
-          <table className="cf-table">
-            <thead>
-              <tr>
-                <th>Category</th>
-                <th>Rating</th>
-                <th>Matches</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>DSA</td>
-                <td className={ratingClass(user.ratingDSA)}>{user.ratingDSA}</td>
-                <td rowSpan={2} className="align-middle">{user.matchesPlayed}</td>
-              </tr>
-              {/* <tr>
-                <td>Database</td>
-                <td className={ratingClass(user.ratingDB)}>{user.ratingDB}</td>
-              </tr> */}
-            </tbody>
-          </table>
-          <p className="mt-2 text-[var(--cf-muted)] text-xs">
-            <Link href={`/profile/${user.username}`} className="text-[var(--cf-blue)] underline">
-              View full profile →
-            </Link>
-          </p>
+      <main className="mx-auto max-w-4xl p-5">
+        <div className="animate-fade-up mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Welcome back, {user.username}</h1>
+            <p className="text-[13.5px] text-[var(--text-muted)]">Pick your battlefield and enter the queue.</p>
+          </div>
+          <Link href={`/profile/${user.username}`} className="cf-btn-secondary no-underline">
+            View profile
+          </Link>
         </div>
 
-        <div className="cf-panel p-4">
-          <h2 className="font-bold mb-3">Enter Duel</h2>
-          <p className="text-xs text-[var(--cf-muted)] mb-3">
-            Reading time: 45s · Coding time: 10 min · Match ends when both submit or time runs out
-          </p>
-          {error && <p className="text-red-600 text-sm mb-3">{error}</p>}
+        <div className="animate-fade-up delay-1 mb-5 grid gap-4 sm:grid-cols-3">
+          <div className="cf-panel panel-hover p-4">
+            <p className="field-label">DSA rating</p>
+            <p className={`mono text-2xl font-bold ${ratingClass(user.ratingDSA)}`}>{user.ratingDSA}</p>
+          </div>
+          <div className="cf-panel panel-hover p-4">
+            <p className="field-label">DB rating</p>
+            <p className={`mono text-2xl font-bold ${ratingClass(user.ratingDB)}`}>{user.ratingDB}</p>
+          </div>
+          <div className="cf-panel panel-hover p-4">
+            <p className="field-label">Matches played</p>
+            <p className="mono text-2xl font-bold">{user.matchesPlayed}</p>
+          </div>
+        </div>
 
-          <div className="grid grid-cols-3 gap-3 mb-4">
+        <div className="cf-panel animate-fade-up delay-2 p-5">
+          <h2 className="text-[15px] font-semibold">Enter a duel</h2>
+          <p className="mt-1 mb-4 text-[12.5px] text-[var(--text-muted)]">
+            45s reading · 10 min coding · match ends when both submit or time runs out
+          </p>
+          {error && (
+            <p
+              className="animate-fade-in mb-4 rounded-lg border px-3 py-2 text-[13px]"
+              style={{
+                borderColor: 'color-mix(in srgb, var(--danger) 40%, transparent)',
+                background: 'var(--danger-soft)',
+                color: 'var(--danger)',
+              }}
+            >
+              {error}
+            </p>
+          )}
+
+          <div className="mb-4 grid gap-3 sm:grid-cols-3">
             <label>
-              <span className="text-xs font-bold block mb-1">Category</span>
+              <span className="field-label">Category</span>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
@@ -171,7 +181,7 @@ export default function DashboardPage() {
               </select>
             </label>
             <label>
-              <span className="text-xs font-bold block mb-1">Difficulty</span>
+              <span className="field-label">Difficulty</span>
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
@@ -184,7 +194,7 @@ export default function DashboardPage() {
               </select>
             </label>
             <label>
-              <span className="text-xs font-bold block mb-1">Mode</span>
+              <span className="field-label">Mode</span>
               <select
                 value={mode}
                 onChange={(e) => setMode(e.target.value)}
@@ -197,25 +207,25 @@ export default function DashboardPage() {
             </label>
           </div>
 
-          <p className="text-sm mb-4">
-            Your {category.toUpperCase()} rating:{' '}
-            <span className={`font-bold ${ratingClass(rating)}`}>{rating}</span>
-            {' · '}
-            Choose language in the editor during the duel.
+          <p className="mb-5 text-[13px] text-[var(--text-muted)]">
+            Your {category.toUpperCase()} rating{' '}
+            <span className={`mono font-bold ${ratingClass(rating)}`}>{rating}</span> · choose your
+            language in the editor during the duel.
           </p>
 
           {inQueue ? (
-            <div className="flex gap-3">
-              <div className="flex-1 cf-panel p-3 text-center text-[var(--cf-blue)] font-bold">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-1 items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2.5 text-[13.5px] font-semibold">
+                <span className="run-spinner" />
                 {queueMsg}
               </div>
-              <button onClick={leaveQueue} className="cf-btn-secondary px-4">
+              <button onClick={leaveQueue} className="cf-btn-secondary">
                 Cancel
               </button>
             </div>
           ) : (
-            <button onClick={joinQueue} className="cf-btn px-6 py-2 font-bold">
-              Enter Queue
+            <button onClick={joinQueue} className="cf-btn px-6 py-2.5">
+              Enter queue
             </button>
           )}
         </div>

@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { api, oauthLoginUrl } from '@/lib/api';
-import AppNav from '@/components/AppNav';
+import AuthShell from '@/components/AuthShell';
+import { PasswordField, TextField, FormError, OAuthButtons } from '@/components/form';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -36,69 +37,60 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen">
-      <AppNav />
-      <main className="flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md cf-panel p-6">
-          <h1 className="text-xl font-bold mb-4 text-[var(--cf-blue)]">Register</h1>
-          {error && <p className="text-red-600 text-sm mb-4 border border-red-300 bg-red-50 p-2">{error}</p>}
+    <AuthShell
+      title="Create your account"
+      subtitle="Join 1,200+ engineers already competing"
+      showcase="duels"
+    >
+      <FormError message={error} />
 
-          <div className="flex flex-col gap-2 mb-4">
-            {providers.google && (
-              <a href={oauthLoginUrl('google')} className="cf-btn text-center no-underline py-2">
-                Sign up with Google
-              </a>
-            )}
-            {providers.github && (
-              <a href={oauthLoginUrl('github')} className="cf-btn-secondary text-center no-underline py-2 block">
-                Sign up with GitHub
-              </a>
-            )}
-            {(providers.google || providers.github) && (
-              <div className="text-center text-[var(--cf-muted)] text-xs my-1">— or —</div>
-            )}
-          </div>
+      <OAuthButtons
+        providers={providers}
+        googleLabel="Sign up with Google"
+        githubLabel="Sign up with GitHub"
+        href={oauthLoginUrl}
+      />
 
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <label className="block">
-              <span className="text-xs font-bold">Username</span>
-              <input
-                className="cf-input w-full mt-1"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-bold">Email</span>
-              <input
-                type="email"
-                className="cf-input w-full mt-1"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-bold">Password (min 8 chars)</span>
-              <input
-                type="password"
-                minLength={8}
-                className="cf-input w-full mt-1"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </label>
-            <button type="submit" disabled={loading} className="cf-btn w-full py-2 disabled:opacity-50">
-              {loading ? 'Creating account...' : 'Register'}
-            </button>
-          </form>
-          <p className="text-center text-xs text-[var(--cf-muted)] mt-4">
-            Have an account? <Link href="/login" className="text-[var(--cf-blue)] underline">Login</Link>
-          </p>
-        </div>
-      </main>
-    </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <TextField
+          label="Username"
+          value={username}
+          onChange={setUsername}
+          placeholder="coolcoder99"
+          icon="user"
+          autoComplete="username"
+          required
+        />
+        <TextField
+          label="Email"
+          value={email}
+          onChange={setEmail}
+          placeholder="you@example.com"
+          icon="mail"
+          type="email"
+          autoComplete="email"
+          required
+        />
+        <PasswordField
+          label="Password"
+          value={password}
+          onChange={setPassword}
+          placeholder="Min 8 characters"
+          autoComplete="new-password"
+          minLength={8}
+          required
+        />
+        <button type="submit" disabled={loading} className="cf-btn w-full py-2.5">
+          {loading ? 'Creating account…' : 'Create account'}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-[13px] text-[var(--text-muted)]">
+        Already have an account?{' '}
+        <Link href="/login" className="font-semibold text-[var(--accent)] no-underline">
+          Log in
+        </Link>
+      </p>
+    </AuthShell>
   );
 }
