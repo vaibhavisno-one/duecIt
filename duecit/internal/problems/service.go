@@ -62,14 +62,6 @@ func NewService(db *mongo.Database) *Service {
 // never be inserted again, at the database level, regardless of which code
 // path tries it (admin panel, seed script, a retried request after a
 // timeout, anything).
-//
-// IMPORTANT: if duplicate problemIds already exist in the database from
-// before this fix, MongoDB will refuse to create the unique index and this
-// will log an error every startup until you run DedupeProblems (below) once
-// to clean up the existing duplicates. This is intentionally non-fatal -
-// logged, not returned as an error - so a dirty existing database doesn't
-// prevent the server from starting; it just means the index (and therefore
-// this protection) isn't active yet.
 func (s *Service) ensureIndexes(ctx context.Context) {
 	_, err := s.problems.Indexes().CreateOne(ctx, mongo.IndexModel{
 		Keys:    bson.D{{Key: "problemId", Value: 1}},

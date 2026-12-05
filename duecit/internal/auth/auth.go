@@ -94,7 +94,7 @@ func (s *Service) GenerateRefreshToken(user *models.User) (string, error) {
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(s.cfg.RefreshTokenExpiry)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
 	}
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims) 
 	return token.SignedString([]byte(s.cfg.RefreshTokenSecret))
 }
 
@@ -158,7 +158,7 @@ func (s *Service) Register(ctx context.Context, username, email, password string
 		CreatedAt:     now,
 		UpdatedAt:     now,
 	}
-
+	//make the user data entry in db
 	res, err := s.users.InsertOne(ctx, user)
 	if err != nil {
 		return nil, err
@@ -372,7 +372,7 @@ func AuthMiddleware(s *Service) func(http.Handler) http.Handler {
 				response.Error(w, http.StatusUnauthorized, "Unauthorized")
 				return
 			}
-			parts := strings.SplitN(authHeader, " ", 2)
+			parts := strings.SplitN(authHeader, " ", 2) // parts[0] = "Bearer" parts[1] = "xfsdfef..."
 			if len(parts) != 2 || parts[0] != "Bearer" {
 				response.Error(w, http.StatusUnauthorized, "Unauthorized")
 				return

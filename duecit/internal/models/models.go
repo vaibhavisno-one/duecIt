@@ -32,10 +32,8 @@ type Sample struct {
 	Output string `bson:"output" json:"output"`
 }
 
-// ParamType is the type of one function parameter or return value in a
-// language-agnostic form. Used to drive both starter-code generation and
-// the practice-mode stdin-parsing wrapper.
-type ParamType string
+
+type ParamType string // for code
 
 const (
 	TypeInt       ParamType = "int"
@@ -47,11 +45,8 @@ const (
 	TypeStringArr ParamType = "string[]"
 )
 
-// InputVar describes one line of stdin, read in declaration order.
-// Not every InputVar is passed to the user's function - e.g. an array's
-// length is often read from stdin (n) purely so the wrapper knows how many
-// tokens to expect; it isn't itself a function argument, hence PassToFunc.
-type InputVar struct {
+
+type InputVar struct { //function input
 	Name       string    `bson:"name" json:"name"`
 	Type       ParamType `bson:"type" json:"type"`
 	LengthVar  string    `bson:"lengthVar,omitempty" json:"lengthVar,omitempty"`
@@ -83,13 +78,7 @@ type Problem struct {
 	StarterCode  map[string]string  `bson:"starterCode,omitempty" json:"starterCode,omitempty"`
 	InputSpec    []InputVar         `bson:"inputSpec,omitempty" json:"inputSpec,omitempty"`
 	Signature    FuncSignature      `bson:"signature,omitempty" json:"signature,omitempty"`
-	// DriverCode holds hand-written, per-language driver templates - an
-	// admin-authored alternative to the auto-generated InputSpec/Signature
-	// wrapper. Each entry should contain the judge.SolutionPlaceholder
-	// token somewhere; the submitted code is spliced in at that point
-	// verbatim. Deliberately NOT included on ProblemPublic - it's judge
-	// plumbing, not something a competitor needs to see, and may reveal
-	// harness/solution-shape details.
+	//the hand-written driver code for each language, if any.
 	DriverCode map[string]string `bson:"driverCode,omitempty" json:"driverCode,omitempty"`
 	Version    int               `bson:"version" json:"version"`
 	CreatedAt  time.Time         `bson:"createdAt" json:"createdAt"`
@@ -185,9 +174,7 @@ type ProblemPublic struct {
 	StarterCode  map[string]string `json:"starterCode,omitempty"`
 	InputSpec    []InputVar        `json:"inputSpec,omitempty"`
 	Signature    FuncSignature     `json:"signature,omitempty"`
-	// DriverLanguages: which languages have a hand-written driver
-	// configured, so the frontend can show "write only the function"
-	// without ever seeing the driver code itself.
+	// DriverLanguages: which languages have a hand-written driver configured, so the frontend can show "write only the function' without ever seeing the driver code itself.
 	DriverLanguages []string `json:"driverLanguages,omitempty"`
 }
 

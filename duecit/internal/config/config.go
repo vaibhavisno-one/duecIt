@@ -53,10 +53,7 @@ func Load() *Config {
 		RefreshTokenSecret: mustEnv("REFRESH_TOKEN_SECRET"),
 		RefreshTokenExpiry: parseDuration(getEnv("REFRESH_TOKEN_EXPIRY", "168h"), 168*time.Hour),
 		PistonURL:          getEnv("PISTON_URL", "https://emkc.org/api/v2/piston"),
-		// Only needed once Piston is self-hosted behind an auth-requiring
-		// reverse proxy (see docs/piston-selfhost-plan.md). Both empty is
-		// fine for a Piston instance with no auth in front of it (e.g. one
-		// only reachable from inside a private network).
+		
 		PistonAuthUser:         getEnv("PISTON_AUTH_USER", ""),
 		PistonAuthPass:         getEnv("PISTON_AUTH_PASS", ""),
 		ReadPhaseSeconds:       getEnvInt("READ_PHASE_SECONDS", 45),
